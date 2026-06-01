@@ -1,0 +1,1142 @@
+import { useState, useEffect, useRef } from "react";
+
+// ============================================================
+// MOCK DATA
+// ============================================================
+const SUBJECT_CATEGORIES = [
+  { id: "cs", icon: "💻", name: "Computer Science", count: 2450 },
+  { id: "it", icon: "🖥️", name: "Information Technology", count: 1820 },
+  { id: "english", icon: "📖", name: "English", count: 3100 },
+  { id: "urdu", icon: "اردو", name: "Urdu", count: 1650, urdu: true },
+  { id: "islamiat", icon: "☪️", name: "Islamiat", count: 2200 },
+  { id: "pakstudies", icon: "🇵🇰", name: "Pakistan Studies", count: 1900 },
+  { id: "gk", icon: "🌍", name: "General Knowledge", count: 4200 },
+  { id: "currentaffairs", icon: "📰", name: "Current Affairs", count: 980 },
+  { id: "eds", icon: "🔬", name: "Everyday Science", count: 1750 },
+  { id: "math", icon: "➗", name: "Mathematics", count: 2800 },
+  { id: "iq", icon: "🧠", name: "Intelligence & IQ", count: 1320 },
+  { id: "pedagogy", icon: "🎓", name: "Pedagogy", count: 890 },
+];
+
+const JOB_CATEGORIES = [
+  { id: "fia", name: "FIA", icon: "🔍", color: "#1a56db", papers: 45 },
+  { id: "asf", name: "ASF", icon: "✈️", color: "#0e9f6e", papers: 38 },
+  { id: "fpsc", name: "FPSC", icon: "🏛️", color: "#7e3af2", papers: 120 },
+  { id: "ppsc", name: "PPSC", icon: "📋", color: "#e3a008", papers: 95 },
+  { id: "nts", name: "NTS", icon: "📝", color: "#f05252", papers: 200 },
+  { id: "pts", name: "PTS", icon: "✅", color: "#0694a2", papers: 85 },
+  { id: "ots", name: "OTS", icon: "📊", color: "#6875f5", papers: 60 },
+  { id: "army", name: "Pak Army", icon: "⭐", color: "#31c48d", papers: 75 },
+  { id: "navy", name: "Pakistan Navy", icon: "⚓", color: "#1c64f2", papers: 42 },
+  { id: "paf", name: "Pakistan Air Force", icon: "🛩️", color: "#76e3ea", papers: 38 },
+  { id: "police", name: "Police", icon: "👮", color: "#3f83f8", papers: 110 },
+  { id: "judiciary", name: "Judiciary", icon: "⚖️", color: "#8b5cf6", papers: 55 },
+  { id: "banking", name: "Banking Jobs", icon: "🏦", color: "#f59e0b", papers: 130 },
+  { id: "wapda", name: "WAPDA", icon: "⚡", color: "#fbbf24", papers: 48 },
+  { id: "nadra", name: "NADRA", icon: "🪪", color: "#34d399", papers: 35 },
+  { id: "hec", name: "HEC", icon: "🎓", color: "#a78bfa", papers: 52 },
+  { id: "fbr", name: "FBR / Customs", icon: "💰", color: "#6ee7b7", papers: 40 },
+  { id: "railways", name: "Pakistan Railways", icon: "🚂", color: "#f87171", papers: 30 },
+  { id: "rescue", name: "Rescue 1122", icon: "🚑", color: "#ef4444", papers: 25 },
+  { id: "nab", name: "NAB", icon: "🔒", color: "#4ade80", papers: 20 },
+];
+
+const SAMPLE_MCQS = [
+  {
+    id: 1,
+    question: "Which city is the capital of Pakistan?",
+    options: ["Lahore", "Karachi", "Islamabad", "Peshawar"],
+    correct: 2,
+    explanation: "Islamabad has been the capital of Pakistan since 1966. It was purpose-built as the capital city, replacing Karachi.",
+    subject: "pakstudies",
+    difficulty: "easy",
+  },
+  {
+    id: 2,
+    question: "What does 'CPU' stand for in computer terminology?",
+    options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Computer Processing Utility"],
+    correct: 0,
+    explanation: "CPU stands for Central Processing Unit. It is the primary component of a computer that performs most of the processing inside the computer.",
+    subject: "cs",
+    difficulty: "easy",
+  },
+  {
+    id: 3,
+    question: "The synonym of 'Eloquent' is:",
+    options: ["Silent", "Articulate", "Confused", "Rude"],
+    correct: 1,
+    explanation: "Eloquent means fluent, persuasive, and well-expressed in speech or writing. Articulate means able to speak fluently and coherently — making it the correct synonym.",
+    subject: "english",
+    difficulty: "medium",
+  },
+  {
+    id: 4,
+    question: "In which year was Pakistan founded?",
+    options: ["1945", "1946", "1947", "1948"],
+    correct: 2,
+    explanation: "Pakistan was founded on August 14, 1947, when British India was partitioned into two independent nations: Pakistan and India.",
+    subject: "pakstudies",
+    difficulty: "easy",
+  },
+  {
+    id: 5,
+    question: "What is the chemical symbol for Gold?",
+    options: ["Gd", "Go", "Au", "Ag"],
+    correct: 2,
+    explanation: "The chemical symbol for Gold is Au, derived from the Latin word 'Aurum'. Gold has atomic number 79.",
+    subject: "eds",
+    difficulty: "medium",
+  },
+];
+
+const LEADERBOARD = [
+  { rank: 1, name: "Ahmad Raza", city: "Lahore", score: 9842, badge: "🥇" },
+  { rank: 2, name: "Fatima Khan", city: "Karachi", score: 9715, badge: "🥈" },
+  { rank: 3, name: "Usman Ali", city: "Islamabad", score: 9634, badge: "🥉" },
+  { rank: 4, name: "Zainab Malik", city: "Peshawar", score: 9521, badge: "🏅" },
+  { rank: 5, name: "Hassan Ahmed", city: "Multan", score: 9488, badge: "🏅" },
+];
+
+const PLANS = [
+  {
+    id: "free",
+    name: "Free",
+    price: "0",
+    period: "Forever",
+    color: "#64748b",
+    features: ["50 MCQs per day", "Basic subjects", "Practice mode", "Basic leaderboard"],
+    cta: "Get Started",
+  },
+  {
+    id: "vip",
+    name: "VIP",
+    price: "299",
+    period: "/month",
+    color: "#f59e0b",
+    popular: true,
+    features: ["Unlimited MCQs", "All subjects & jobs", "AI explanations", "Timed tests", "Mock exams", "Performance analytics", "Priority support"],
+    cta: "Go VIP",
+  },
+  {
+    id: "premium",
+    name: "Premium",
+    price: "599",
+    period: "/month",
+    color: "#8b5cf6",
+    features: ["Everything in VIP", "AI study plan", "1-on-1 mentorship", "Video solutions", "Interview prep", "Job alerts", "Certificates"],
+    cta: "Go Premium",
+  },
+];
+
+// ============================================================
+// COMPONENTS
+// ============================================================
+
+function AnimatedCounter({ target, duration = 2000 }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !started.current) {
+        started.current = true;
+        let start = 0;
+        const step = target / (duration / 16);
+        const timer = setInterval(() => {
+          start += step;
+          if (start >= target) { setCount(target); clearInterval(timer); }
+          else setCount(Math.floor(start));
+        }, 16);
+      }
+    }, { threshold: 0.3 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target, duration]);
+
+  return <span ref={ref}>{count.toLocaleString()}</span>;
+}
+
+function StarField() {
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+      {Array.from({ length: 40 }).map((_, i) => (
+        <div key={i} style={{
+          position: "absolute",
+          width: Math.random() * 3 + 1 + "px",
+          height: Math.random() * 3 + 1 + "px",
+          background: "rgba(255,255,255," + (Math.random() * 0.4 + 0.1) + ")",
+          borderRadius: "50%",
+          top: Math.random() * 100 + "%",
+          left: Math.random() * 100 + "%",
+          animation: `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`,
+          animationDelay: Math.random() * 3 + "s",
+        }} />
+      ))}
+    </div>
+  );
+}
+
+// ============================================================
+// PAGES
+// ============================================================
+
+function HomePage({ onNavigate, darkMode }) {
+  const [activeTab, setActiveTab] = useState("subjects");
+
+  return (
+    <div>
+      {/* Hero */}
+      <section style={{
+        background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #0f172a 100%)",
+        padding: "80px 20px 100px",
+        position: "relative",
+        overflow: "hidden",
+        textAlign: "center",
+      }}>
+        <StarField />
+        <div style={{ position: "relative", zIndex: 2, maxWidth: 800, margin: "0 auto" }}>
+          <div style={{
+            display: "inline-flex", alignItems: "center", gap: 8,
+            background: "rgba(139,92,246,0.2)", border: "1px solid rgba(139,92,246,0.4)",
+            borderRadius: 20, padding: "6px 16px", marginBottom: 24,
+            color: "#a78bfa", fontSize: 13, fontWeight: 600, letterSpacing: 1,
+          }}>
+            🇵🇰 PAKISTAN'S #1 TEST PREP PLATFORM
+          </div>
+          <h1 style={{
+            fontSize: "clamp(2rem, 6vw, 4rem)", fontFamily: "'Georgia', serif",
+            fontWeight: 800, color: "#fff", lineHeight: 1.15, marginBottom: 20,
+          }}>
+            Crack Every Exam.<br />
+            <span style={{ background: "linear-gradient(90deg, #818cf8, #c084fc, #f472b6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              Land Your Dream Job.
+            </span>
+          </h1>
+          <p style={{ color: "#94a3b8", fontSize: 18, maxWidth: 560, margin: "0 auto 36px", lineHeight: 1.7 }}>
+            AI-powered preparation for FPSC, PPSC, NTS, FIA, ASF, Judiciary & 50+ more. 
+            Join 2.5 million students already preparing smarter.
+          </p>
+          <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => onNavigate("quiz")} style={{
+              background: "linear-gradient(135deg, #8b5cf6, #6366f1)",
+              color: "#fff", padding: "14px 32px", borderRadius: 12, border: "none",
+              fontSize: 16, fontWeight: 700, cursor: "pointer",
+              boxShadow: "0 0 30px rgba(139,92,246,0.4)",
+            }}>🚀 Start Free Quiz</button>
+            <button onClick={() => onNavigate("jobs")} style={{
+              background: "rgba(255,255,255,0.05)", color: "#e2e8f0",
+              padding: "14px 32px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.15)",
+              fontSize: 16, fontWeight: 600, cursor: "pointer",
+            }}>Browse Job Tests →</button>
+          </div>
+        </div>
+
+        {/* Stats Bar */}
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px,1fr))",
+          gap: 2, maxWidth: 700, margin: "60px auto 0",
+          background: "rgba(255,255,255,0.04)", borderRadius: 16,
+          border: "1px solid rgba(255,255,255,0.08)", overflow: "hidden",
+          position: "relative", zIndex: 2,
+        }}>
+          {[["500K+","MCQs"], ["2.5M+","Students"], ["200+","Job Tests"], ["50+","Categories"]].map(([n, l]) => (
+            <div key={l} style={{ padding: "20px 16px", textAlign: "center" }}>
+              <div style={{ color: "#c084fc", fontSize: 22, fontWeight: 800 }}>{n}</div>
+              <div style={{ color: "#64748b", fontSize: 12, marginTop: 2 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Category Tabs */}
+      <section style={{ background: darkMode ? "#0f172a" : "#f8fafc", padding: "60px 20px" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 40 }}>
+            <h2 style={{ fontSize: 32, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 8 }}>
+              Prepare by Subject or Job
+            </h2>
+            <p style={{ color: "#64748b" }}>Thousands of MCQs, past papers, and AI-powered practice tests</p>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 32 }}>
+            {["subjects", "jobs"].map(tab => (
+              <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                padding: "10px 28px", borderRadius: 10, border: "none", cursor: "pointer",
+                fontWeight: 700, fontSize: 14, transition: "all 0.2s",
+                background: activeTab === tab ? "#8b5cf6" : darkMode ? "#1e293b" : "#e2e8f0",
+                color: activeTab === tab ? "#fff" : darkMode ? "#94a3b8" : "#475569",
+              }}>
+                {tab === "subjects" ? "📚 Subject-wise" : "💼 Job-wise"}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "subjects" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 16 }}>
+              {SUBJECT_CATEGORIES.map(cat => (
+                <button key={cat.id} onClick={() => onNavigate("quiz", { subject: cat.id })} style={{
+                  background: darkMode ? "#1e293b" : "#fff",
+                  border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"),
+                  borderRadius: 14, padding: "20px 16px", textAlign: "center",
+                  cursor: "pointer", transition: "all 0.2s",
+                }}>
+                  <div style={{ fontSize: 28, marginBottom: 8 }}>{cat.icon}</div>
+                  <div style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", fontSize: 14 }}>{cat.name}</div>
+                  <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>{cat.count.toLocaleString()} MCQs</div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 14 }}>
+              {JOB_CATEGORIES.map(job => (
+                <button key={job.id} onClick={() => onNavigate("quiz", { job: job.id })} style={{
+                  background: darkMode ? "#1e293b" : "#fff",
+                  border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"),
+                  borderLeft: "4px solid " + job.color,
+                  borderRadius: 14, padding: "16px", textAlign: "left",
+                  cursor: "pointer", transition: "all 0.2s",
+                }}>
+                  <div style={{ fontSize: 24, marginBottom: 6 }}>{job.icon}</div>
+                  <div style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", fontSize: 14 }}>{job.name}</div>
+                  <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>{job.papers} Papers</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* AI Features */}
+      <section style={{ background: darkMode ? "#1e293b" : "#fff", padding: "60px 20px" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 48 }}>
+            <div style={{ display: "inline-block", background: "linear-gradient(135deg, #8b5cf6, #6366f1)", color: "#fff", padding: "4px 16px", borderRadius: 20, fontSize: 12, fontWeight: 700, letterSpacing: 1, marginBottom: 12 }}>AI-POWERED</div>
+            <h2 style={{ fontSize: 32, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>Smart Features for Smart Preparation</h2>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 24 }}>
+            {[
+              { icon: "🤖", title: "AI MCQ Generator", desc: "Generate unlimited practice questions on any topic using advanced AI" },
+              { icon: "💡", title: "AI Explanations", desc: "Get detailed, easy-to-understand explanations for every answer" },
+              { icon: "📊", title: "Smart Analytics", desc: "Track your weak areas and get personalized improvement tips" },
+              { icon: "🗺️", title: "Study Plans", desc: "AI creates a custom study roadmap based on your exam date" },
+              { icon: "⏱️", title: "Timed Mock Tests", desc: "Simulate real exam conditions with negative marking support" },
+              { icon: "📄", title: "Past Papers AI", desc: "AI analyzes past papers to predict high-frequency topics" },
+            ].map(f => (
+              <div key={f.title} style={{
+                background: darkMode ? "#0f172a" : "#f8fafc",
+                border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"),
+                borderRadius: 16, padding: "28px 24px",
+              }}>
+                <div style={{ fontSize: 32, marginBottom: 12 }}>{f.icon}</div>
+                <div style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", fontSize: 16, marginBottom: 8 }}>{f.title}</div>
+                <div style={{ color: "#64748b", fontSize: 14, lineHeight: 1.6 }}>{f.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Leaderboard */}
+      <section style={{ background: darkMode ? "#0f172a" : "#f8fafc", padding: "60px 20px" }}>
+        <div style={{ maxWidth: 700, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 36 }}>
+            <h2 style={{ fontSize: 28, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>🏆 Weekly Leaderboard</h2>
+            <p style={{ color: "#64748b" }}>Top performers this week</p>
+          </div>
+          <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 20, overflow: "hidden", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+            {LEADERBOARD.map((entry, i) => (
+              <div key={entry.rank} style={{
+                display: "flex", alignItems: "center", gap: 16, padding: "16px 24px",
+                borderBottom: i < LEADERBOARD.length - 1 ? "1px solid " + (darkMode ? "#334155" : "#f1f5f9") : "none",
+                background: i === 0 ? (darkMode ? "rgba(251,191,36,0.08)" : "rgba(251,191,36,0.06)") : "transparent",
+              }}>
+                <span style={{ fontSize: 24, minWidth: 36 }}>{entry.badge}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a" }}>{entry.name}</div>
+                  <div style={{ color: "#64748b", fontSize: 13 }}>{entry.city}</div>
+                </div>
+                <div style={{ fontWeight: 800, color: "#8b5cf6", fontSize: 18 }}>{entry.score.toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ textAlign: "center", marginTop: 20 }}>
+            <button onClick={() => onNavigate("leaderboard")} style={{
+              background: "transparent", border: "2px solid #8b5cf6", color: "#8b5cf6",
+              padding: "10px 24px", borderRadius: 10, cursor: "pointer", fontWeight: 700,
+            }}>View Full Leaderboard →</button>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section style={{ background: darkMode ? "#1e293b" : "#fff", padding: "60px 20px" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 48 }}>
+            <h2 style={{ fontSize: 32, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>Choose Your Plan</h2>
+            <p style={{ color: "#64748b" }}>Start free, upgrade when ready</p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
+            {PLANS.map(plan => (
+              <div key={plan.id} style={{
+                background: darkMode ? "#0f172a" : "#f8fafc",
+                border: "2px solid " + (plan.popular ? plan.color : darkMode ? "#334155" : "#e2e8f0"),
+                borderRadius: 20, padding: "36px 28px", position: "relative",
+              }}>
+                {plan.popular && (
+                  <div style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: plan.color, color: "#fff", fontSize: 11, fontWeight: 800, padding: "4px 16px", borderRadius: 20, letterSpacing: 1 }}>MOST POPULAR</div>
+                )}
+                <div style={{ fontWeight: 800, fontSize: 22, color: plan.color, marginBottom: 4 }}>{plan.name}</div>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 24 }}>
+                  <span style={{ fontSize: 12, color: "#64748b" }}>PKR</span>
+                  <span style={{ fontSize: 36, fontWeight: 900, color: darkMode ? "#f1f5f9" : "#0f172a" }}>{plan.price}</span>
+                  <span style={{ color: "#64748b" }}>{plan.period}</span>
+                </div>
+                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 28px", display: "flex", flexDirection: "column", gap: 10 }}>
+                  {plan.features.map(f => (
+                    <li key={f} style={{ display: "flex", gap: 8, color: darkMode ? "#cbd5e1" : "#475569", fontSize: 14 }}>
+                      <span style={{ color: "#10b981" }}>✓</span>{f}
+                    </li>
+                  ))}
+                </ul>
+                <button onClick={() => onNavigate("signup")} style={{
+                  width: "100%", padding: "12px", borderRadius: 12, border: "none",
+                  background: plan.popular ? "linear-gradient(135deg, #f59e0b, #f97316)" : "transparent",
+                  color: plan.popular ? "#fff" : plan.color,
+                  border: plan.popular ? "none" : "2px solid " + plan.color,
+                  fontWeight: 700, fontSize: 15, cursor: "pointer",
+                }}>
+                  {plan.cta}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function QuizPage({ darkMode, context = {} }) {
+  const [phase, setPhase] = useState("setup"); // setup | quiz | results
+  const [config, setConfig] = useState({ mode: "practice", count: 5, negMarking: false, timed: true, time: 300 });
+  const [current, setCurrent] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [showExp, setShowExp] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(300);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiExplanation, setAiExplanation] = useState("");
+  const questions = SAMPLE_MCQS.slice(0, config.count);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (phase === "quiz" && config.timed) {
+      setTimeLeft(config.time);
+      timerRef.current = setInterval(() => {
+        setTimeLeft(t => {
+          if (t <= 1) { clearInterval(timerRef.current); setPhase("results"); return 0; }
+          return t - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [phase]);
+
+  const handleAnswer = (idx) => {
+    if (answers[current] !== undefined) return;
+    setAnswers(prev => ({ ...prev, [current]: idx }));
+    if (config.mode === "practice") setShowExp(true);
+  };
+
+  const calcScore = () => {
+    let correct = 0, wrong = 0;
+    questions.forEach((q, i) => {
+      if (answers[i] === q.correct) correct++;
+      else if (answers[i] !== undefined) wrong++;
+    });
+    const total = config.negMarking ? correct - wrong * 0.25 : correct;
+    return { correct, wrong, unattempted: questions.length - correct - wrong, total: Math.max(0, total) };
+  };
+
+  const getAiExplanation = async (question) => {
+    setAiLoading(true);
+    setAiExplanation("");
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{
+            role: "user",
+            content: `You are a Pakistan competitive exam tutor. Explain this MCQ in simple Urdu/English mixed style that Pakistani students understand:\n\nQuestion: ${question.question}\nCorrect Answer: ${question.options[question.correct]}\n\nGive a clear, engaging explanation with any relevant Pakistan context. 2-3 sentences max.`
+          }]
+        })
+      });
+      const data = await res.json();
+      setAiExplanation(data.content?.[0]?.text || question.explanation);
+    } catch {
+      setAiExplanation(question.explanation);
+    }
+    setAiLoading(false);
+  };
+
+  if (phase === "setup") return (
+    <div style={{ maxWidth: 600, margin: "40px auto", padding: "0 20px" }}>
+      <h2 style={{ fontSize: 28, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 8 }}>⚡ Start Practice Test</h2>
+      <p style={{ color: "#64748b", marginBottom: 32 }}>Configure your quiz settings</p>
+
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), borderRadius: 20, padding: "32px", display: "flex", flexDirection: "column", gap: 24 }}>
+        <div>
+          <label style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", display: "block", marginBottom: 12 }}>Mode</label>
+          <div style={{ display: "flex", gap: 12 }}>
+            {["practice", "exam"].map(m => (
+              <button key={m} onClick={() => setConfig(c => ({ ...c, mode: m }))} style={{
+                flex: 1, padding: "12px", borderRadius: 10, border: "2px solid",
+                borderColor: config.mode === m ? "#8b5cf6" : (darkMode ? "#334155" : "#e2e8f0"),
+                background: config.mode === m ? "rgba(139,92,246,0.1)" : "transparent",
+                color: config.mode === m ? "#8b5cf6" : darkMode ? "#94a3b8" : "#64748b",
+                fontWeight: 700, cursor: "pointer",
+              }}>
+                {m === "practice" ? "📖 Practice" : "⏱️ Exam Mode"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", display: "block", marginBottom: 12 }}>Number of Questions: {config.count}</label>
+          <input type="range" min={5} max={5} value={config.count} onChange={e => setConfig(c => ({ ...c, count: +e.target.value }))}
+            style={{ width: "100%", accentColor: "#8b5cf6" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", color: "#64748b", fontSize: 12, marginTop: 4 }}>
+            <span>5</span><span>25</span><span>50</span><span>100</span>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 20 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", color: darkMode ? "#cbd5e1" : "#475569" }}>
+            <input type="checkbox" checked={config.negMarking} onChange={e => setConfig(c => ({ ...c, negMarking: e.target.checked }))} style={{ accentColor: "#8b5cf6", width: 16, height: 16 }} />
+            <span style={{ fontWeight: 600, fontSize: 14 }}>Negative Marking (-0.25)</span>
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", color: darkMode ? "#cbd5e1" : "#475569" }}>
+            <input type="checkbox" checked={config.timed} onChange={e => setConfig(c => ({ ...c, timed: e.target.checked }))} style={{ accentColor: "#8b5cf6", width: 16, height: 16 }} />
+            <span style={{ fontWeight: 600, fontSize: 14 }}>Timer (5 min)</span>
+          </label>
+        </div>
+
+        <button onClick={() => { setPhase("quiz"); setShowExp(false); setAnswers({}); setCurrent(0); }} style={{
+          background: "linear-gradient(135deg, #8b5cf6, #6366f1)", color: "#fff",
+          padding: "14px", borderRadius: 12, border: "none", fontSize: 16, fontWeight: 700, cursor: "pointer",
+        }}>Start Quiz 🚀</button>
+      </div>
+    </div>
+  );
+
+  if (phase === "quiz") {
+    const q = questions[current];
+    const answered = answers[current] !== undefined;
+    const mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
+
+    return (
+      <div style={{ maxWidth: 700, margin: "30px auto", padding: "0 20px" }}>
+        {/* Header */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {questions.map((_, i) => (
+              <div key={i} style={{
+                width: 28, height: 28, borderRadius: 6, fontSize: 11, fontWeight: 700,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                background: answers[i] !== undefined ? (answers[i] === questions[i].correct ? "#10b981" : "#ef4444") : i === current ? "#8b5cf6" : darkMode ? "#334155" : "#e2e8f0",
+                color: answers[i] !== undefined || i === current ? "#fff" : darkMode ? "#64748b" : "#94a3b8",
+                cursor: "pointer",
+              }} onClick={() => setCurrent(i)}>{i + 1}</div>
+            ))}
+          </div>
+          {config.timed && (
+            <div style={{ background: timeLeft < 60 ? "rgba(239,68,68,0.15)" : "rgba(139,92,246,0.15)", color: timeLeft < 60 ? "#ef4444" : "#8b5cf6", padding: "8px 16px", borderRadius: 10, fontWeight: 800, fontSize: 18, fontVariantNumeric: "tabular-nums" }}>
+              {String(mins).padStart(2,"0")}:{String(secs).padStart(2,"0")}
+            </div>
+          )}
+        </div>
+
+        {/* Question */}
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), borderRadius: 20, padding: "32px", marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+            <span style={{ background: "rgba(139,92,246,0.15)", color: "#8b5cf6", padding: "4px 12px", borderRadius: 20, fontSize: 13, fontWeight: 700 }}>Q{current + 1} / {questions.length}</span>
+            <span style={{ background: "rgba(16,185,129,0.1)", color: "#10b981", padding: "4px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{q.difficulty}</span>
+          </div>
+          <p style={{ fontSize: 18, fontWeight: 600, color: darkMode ? "#f1f5f9" : "#0f172a", lineHeight: 1.6, marginBottom: 24 }}>{q.question}</p>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {q.options.map((opt, i) => {
+              let bg = darkMode ? "#0f172a" : "#f8fafc";
+              let border = darkMode ? "#334155" : "#e2e8f0";
+              let color = darkMode ? "#e2e8f0" : "#374151";
+              if (answered) {
+                if (i === q.correct) { bg = "rgba(16,185,129,0.12)"; border = "#10b981"; color = "#10b981"; }
+                else if (i === answers[current]) { bg = "rgba(239,68,68,0.1)"; border = "#ef4444"; color = "#ef4444"; }
+              }
+              return (
+                <button key={i} onClick={() => handleAnswer(i)} style={{
+                  background: bg, border: "2px solid " + border, borderRadius: 12,
+                  padding: "14px 20px", textAlign: "left", cursor: answered ? "default" : "pointer",
+                  color, fontWeight: 500, fontSize: 15, transition: "all 0.2s",
+                  display: "flex", alignItems: "center", gap: 12,
+                }}>
+                  <span style={{ width: 28, height: 28, borderRadius: 8, background: answered && i === q.correct ? "#10b981" : answered && i === answers[current] ? "#ef4444" : "rgba(139,92,246,0.15)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: answered && (i === q.correct || i === answers[current]) ? "#fff" : "#8b5cf6", flexShrink: 0 }}>
+                    {["A","B","C","D"][i]}
+                  </span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+
+          {answered && showExp && (
+            <div style={{ marginTop: 20, background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: 12, padding: "16px 20px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={{ fontWeight: 700, color: "#10b981" }}>💡 Explanation</span>
+                <button onClick={() => getAiExplanation(q)} style={{ background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", border: "none", borderRadius: 8, padding: "4px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>🤖 AI Explain</button>
+              </div>
+              {aiLoading ? (
+                <div style={{ color: "#64748b", fontSize: 14 }}>🤖 AI is thinking...</div>
+              ) : (
+                <p style={{ color: darkMode ? "#94a3b8" : "#4b5563", fontSize: 14, lineHeight: 1.7, margin: 0 }}>{aiExplanation || q.explanation}</p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <button onClick={() => { setCurrent(c => Math.max(0, c - 1)); setShowExp(false); }} disabled={current === 0} style={{ padding: "10px 24px", borderRadius: 10, border: "2px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: "transparent", color: darkMode ? "#94a3b8" : "#64748b", fontWeight: 600, cursor: current === 0 ? "not-allowed" : "pointer" }}>← Previous</button>
+          {current < questions.length - 1 ? (
+            <button onClick={() => { setCurrent(c => c + 1); setShowExp(false); }} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: "#8b5cf6", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Next →</button>
+          ) : (
+            <button onClick={() => { clearInterval(timerRef.current); setPhase("results"); }} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#10b981,#059669)", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Submit ✓</button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "results") {
+    const { correct, wrong, unattempted, total } = calcScore();
+    const pct = Math.round((correct / questions.length) * 100);
+    const grade = pct >= 80 ? "Excellent!" : pct >= 60 ? "Good" : pct >= 40 ? "Average" : "Needs Work";
+    const gradeColor = pct >= 80 ? "#10b981" : pct >= 60 ? "#f59e0b" : pct >= 40 ? "#f97316" : "#ef4444";
+
+    return (
+      <div style={{ maxWidth: 700, margin: "40px auto", padding: "0 20px" }}>
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 24, padding: "48px 32px", textAlign: "center", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+          <div style={{ fontSize: 64, marginBottom: 16 }}>{pct >= 80 ? "🏆" : pct >= 60 ? "👍" : "📚"}</div>
+          <div style={{ fontSize: 64, fontWeight: 900, color: gradeColor, lineHeight: 1 }}>{pct}%</div>
+          <div style={{ fontSize: 20, fontWeight: 700, color: gradeColor, marginTop: 8, marginBottom: 32 }}>{grade}</div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16, marginBottom: 36 }}>
+            {[["✅", correct, "Correct", "#10b981"], ["❌", wrong, "Wrong", "#ef4444"], ["⏭️", unattempted, "Skipped", "#f59e0b"], ["📊", total.toFixed(2), "Score", "#8b5cf6"]].map(([ic, v, l, c]) => (
+              <div key={l} style={{ background: darkMode ? "#0f172a" : "#f8fafc", borderRadius: 16, padding: "16px 8px" }}>
+                <div style={{ fontSize: 20 }}>{ic}</div>
+                <div style={{ fontSize: 24, fontWeight: 800, color: c }}>{v}</div>
+                <div style={{ color: "#64748b", fontSize: 12 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={() => { setPhase("setup"); setAnswers({}); setCurrent(0); setAiExplanation(""); }} style={{ background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", padding: "12px 28px", borderRadius: 12, border: "none", fontWeight: 700, cursor: "pointer" }}>Try Again</button>
+            <button onClick={() => setPhase("quiz")} style={{ background: "rgba(139,92,246,0.15)", color: "#8b5cf6", padding: "12px 28px", borderRadius: 12, border: "1px solid rgba(139,92,246,0.3)", fontWeight: 700, cursor: "pointer" }}>Review Answers</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+function AIPage({ darkMode }) {
+  const [prompt, setPrompt] = useState("");
+  const [subject, setSubject] = useState("General Knowledge");
+  const [count, setCount] = useState(5);
+  const [loading, setLoading] = useState(false);
+  const [mcqs, setMcqs] = useState([]);
+  const [error, setError] = useState("");
+
+  const generateMCQs = async () => {
+    if (!prompt.trim()) return;
+    setLoading(true);
+    setError("");
+    setMcqs([]);
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{
+            role: "user",
+            content: `Generate ${count} MCQs for Pakistan competitive exams on the topic: "${prompt}" for subject: ${subject}.
+
+Return ONLY valid JSON array, no markdown, no preamble:
+[{"question":"...","options":["A","B","C","D"],"correct":0,"explanation":"..."}]
+
+Rules: correct is 0-3 index. Questions relevant to Pakistan exams. Explanations should be helpful and concise.`
+          }]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.[0]?.text || "[]";
+      const cleaned = text.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+      setMcqs(parsed);
+    } catch (e) {
+      setError("Failed to generate MCQs. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{ maxWidth: 800, margin: "40px auto", padding: "0 20px" }}>
+      <div style={{ textAlign: "center", marginBottom: 40 }}>
+        <div style={{ fontSize: 48, marginBottom: 12 }}>🤖</div>
+        <h2 style={{ fontSize: 30, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 8 }}>AI MCQ Generator</h2>
+        <p style={{ color: "#64748b" }}>Generate custom practice questions on any topic instantly using AI</p>
+      </div>
+
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 20, padding: "32px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), marginBottom: 32 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+          <div>
+            <label style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", display: "block", marginBottom: 8, fontSize: 14 }}>Subject</label>
+            <select value={subject} onChange={e => setSubject(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 14 }}>
+              {SUBJECT_CATEGORIES.map(c => <option key={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", display: "block", marginBottom: 8, fontSize: 14 }}>Number of MCQs: {count}</label>
+            <input type="range" min={3} max={10} value={count} onChange={e => setCount(+e.target.value)} style={{ width: "100%", marginTop: 10, accentColor: "#8b5cf6" }} />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <label style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", display: "block", marginBottom: 8, fontSize: 14 }}>Topic / Instructions</label>
+          <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="e.g., Constitution of Pakistan, Computer Networks OSI Model, Current Affairs 2024..." rows={3} style={{ width: "100%", padding: "12px 16px", borderRadius: 12, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 15, resize: "vertical", boxSizing: "border-box" }} />
+        </div>
+
+        <button onClick={generateMCQs} disabled={loading || !prompt.trim()} style={{ width: "100%", padding: "14px", borderRadius: 12, border: "none", background: loading ? "#4c1d95" : "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", fontSize: 16, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer" }}>
+          {loading ? "🤖 Generating..." : "✨ Generate MCQs with AI"}
+        </button>
+        {error && <p style={{ color: "#ef4444", marginTop: 12, fontSize: 14 }}>{error}</p>}
+      </div>
+
+      {mcqs.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>Generated {mcqs.length} MCQs:</h3>
+          {mcqs.map((q, i) => (
+            <div key={i} style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "24px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+              <p style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 14, fontSize: 15 }}>Q{i + 1}. {q.question}</p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+                {q.options?.map((opt, j) => (
+                  <div key={j} style={{ padding: "10px 14px", borderRadius: 10, background: j === q.correct ? "rgba(16,185,129,0.12)" : darkMode ? "#0f172a" : "#f8fafc", border: "1px solid " + (j === q.correct ? "#10b981" : darkMode ? "#334155" : "#e2e8f0"), color: j === q.correct ? "#10b981" : darkMode ? "#cbd5e1" : "#374151", fontSize: 14, display: "flex", gap: 8 }}>
+                    <strong>{["A","B","C","D"][j]}.</strong> {opt}
+                  </div>
+                ))}
+              </div>
+              {q.explanation && (
+                <div style={{ background: "rgba(16,185,129,0.07)", borderRadius: 10, padding: "12px 16px", border: "1px solid rgba(16,185,129,0.15)" }}>
+                  <span style={{ fontWeight: 700, color: "#10b981", fontSize: 13 }}>💡 </span>
+                  <span style={{ color: darkMode ? "#94a3b8" : "#4b5563", fontSize: 13 }}>{q.explanation}</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LeaderboardPage({ darkMode }) {
+  const [period, setPeriod] = useState("weekly");
+  const extended = [
+    ...LEADERBOARD,
+    { rank: 6, name: "Ayesha Siddiqui", city: "Rawalpindi", score: 9201, badge: "🏅" },
+    { rank: 7, name: "Bilal Akhtar", city: "Faisalabad", score: 9087, badge: "🏅" },
+    { rank: 8, name: "Sana Tariq", city: "Hyderabad", score: 8952, badge: "🏅" },
+    { rank: 9, name: "Omar Sheikh", city: "Quetta", score: 8834, badge: "🏅" },
+    { rank: 10, name: "Nadia Rehman", city: "Multan", score: 8720, badge: "🏅" },
+  ];
+  return (
+    <div style={{ maxWidth: 800, margin: "40px auto", padding: "0 20px" }}>
+      <div style={{ textAlign: "center", marginBottom: 36 }}>
+        <h2 style={{ fontSize: 30, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>🏆 Leaderboard</h2>
+        <p style={{ color: "#64748b" }}>Top students competing for glory</p>
+      </div>
+      <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 28 }}>
+        {["daily", "weekly", "monthly"].map(p => (
+          <button key={p} onClick={() => setPeriod(p)} style={{ padding: "8px 20px", borderRadius: 10, border: "none", background: period === p ? "#8b5cf6" : darkMode ? "#1e293b" : "#f1f5f9", color: period === p ? "#fff" : darkMode ? "#94a3b8" : "#64748b", fontWeight: 700, cursor: "pointer", textTransform: "capitalize" }}>{p}</button>
+        ))}
+      </div>
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 20, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), overflow: "hidden" }}>
+        <div style={{ background: "linear-gradient(135deg,#1e1b4b,#312e81)", padding: "20px 24px", display: "grid", gridTemplateColumns: "60px 1fr 1fr 100px", color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: 700 }}>
+          <span>Rank</span><span>Student</span><span>City</span><span style={{ textAlign: "right" }}>Score</span>
+        </div>
+        {extended.map((e, i) => (
+          <div key={e.rank} style={{ display: "grid", gridTemplateColumns: "60px 1fr 1fr 100px", padding: "16px 24px", alignItems: "center", borderBottom: i < extended.length - 1 ? "1px solid " + (darkMode ? "#334155" : "#f1f5f9") : "none", background: i < 3 ? (darkMode ? "rgba(251,191,36,0.04)" : "rgba(251,191,36,0.03)") : "transparent" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 20 }}>{e.badge}</span>
+              <span style={{ color: "#64748b", fontSize: 13 }}>{e.rank}</span>
+            </div>
+            <span style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a" }}>{e.name}</span>
+            <span style={{ color: "#64748b", fontSize: 14 }}>{e.city}</span>
+            <span style={{ textAlign: "right", fontWeight: 800, color: "#8b5cf6", fontSize: 16 }}>{e.score.toLocaleString()}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AdminPage({ darkMode }) {
+  const [tab, setTab] = useState("dashboard");
+  const [newCat, setNewCat] = useState({ name: "", icon: "", type: "job" });
+  const [categories, setCategories] = useState(JOB_CATEGORIES.slice(0, 5));
+  const [added, setAdded] = useState(false);
+
+  const addCategory = () => {
+    if (!newCat.name) return;
+    setCategories(c => [...c, { id: newCat.name.toLowerCase().replace(/\s/g, "-"), name: newCat.name, icon: newCat.icon || "📋", color: "#8b5cf6", papers: 0 }]);
+    setAdded(true);
+    setNewCat({ name: "", icon: "", type: "job" });
+    setTimeout(() => setAdded(false), 3000);
+  };
+
+  const stats = [
+    { icon: "👥", label: "Total Users", value: "2,50,432", change: "+12.4%" },
+    { icon: "📝", label: "Total MCQs", value: "5,12,840", change: "+8.1%" },
+    { icon: "💰", label: "Revenue (PKR)", value: "18,42,000", change: "+22.3%" },
+    { icon: "📊", label: "Tests Taken", value: "98,234", change: "+15.7%" },
+  ];
+
+  return (
+    <div style={{ maxWidth: 1100, margin: "30px auto", padding: "0 20px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
+        <div>
+          <h2 style={{ fontSize: 26, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", margin: 0 }}>Admin Dashboard</h2>
+          <p style={{ color: "#64748b", fontSize: 14, margin: "4px 0 0" }}>JobPrep Pro Pakistan — Control Panel</p>
+        </div>
+        <div style={{ background: "#10b981", color: "#fff", padding: "6px 16px", borderRadius: 20, fontSize: 13, fontWeight: 700 }}>🟢 System Online</div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display: "flex", gap: 4, marginBottom: 28, background: darkMode ? "#1e293b" : "#f1f5f9", padding: 4, borderRadius: 14, overflow: "auto" }}>
+        {[["dashboard","📊 Dashboard"], ["categories","🗂️ Categories"], ["mcqs","📝 MCQs"], ["users","👥 Users"]].map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)} style={{ padding: "8px 18px", borderRadius: 10, border: "none", background: tab === id ? darkMode ? "#0f172a" : "#fff" : "transparent", color: tab === id ? darkMode ? "#f1f5f9" : "#0f172a" : "#64748b", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", fontSize: 14 }}>{label}</button>
+        ))}
+      </div>
+
+      {tab === "dashboard" && (
+        <div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 32 }}>
+            {stats.map(s => (
+              <div key={s.label} style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "24px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+                <div style={{ fontSize: 28, marginBottom: 12 }}>{s.icon}</div>
+                <div style={{ fontSize: 24, fontWeight: 900, color: darkMode ? "#f1f5f9" : "#0f172a" }}>{s.value}</div>
+                <div style={{ color: "#64748b", fontSize: 13, marginTop: 4 }}>{s.label}</div>
+                <div style={{ color: "#10b981", fontSize: 13, fontWeight: 700, marginTop: 6 }}>{s.change} this month</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "24px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+            <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 16 }}>Recent Activity</h3>
+            {[
+              { action: "New user registered", time: "2 min ago", color: "#10b981" },
+              { action: "500 new MCQs uploaded (FPSC)", time: "1 hr ago", color: "#8b5cf6" },
+              { action: "Premium subscription: Ahmad Raza", time: "3 hr ago", color: "#f59e0b" },
+              { action: "New job category added: ASC", time: "5 hr ago", color: "#6366f1" },
+            ].map((a, i) => (
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: i < 3 ? "1px solid " + (darkMode ? "#334155" : "#f1f5f9") : "none" }}>
+                <span style={{ color: darkMode ? "#cbd5e1" : "#374151", fontSize: 14 }}>
+                  <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: a.color, marginRight: 10 }} />
+                  {a.action}
+                </span>
+                <span style={{ color: "#64748b", fontSize: 13 }}>{a.time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === "categories" && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+          <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "28px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+            <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 20 }}>➕ Add New Category</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <label style={{ fontWeight: 600, color: darkMode ? "#cbd5e1" : "#374151", fontSize: 13, display: "block", marginBottom: 6 }}>Category Name</label>
+                <input value={newCat.name} onChange={e => setNewCat(c => ({ ...c, name: e.target.value }))} placeholder="e.g., AGPR, State Bank..." style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", boxSizing: "border-box" }} />
+              </div>
+              <div>
+                <label style={{ fontWeight: 600, color: darkMode ? "#cbd5e1" : "#374151", fontSize: 13, display: "block", marginBottom: 6 }}>Icon (Emoji)</label>
+                <input value={newCat.icon} onChange={e => setNewCat(c => ({ ...c, icon: e.target.value }))} placeholder="e.g., 🏢" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", boxSizing: "border-box" }} />
+              </div>
+              <button onClick={addCategory} style={{ padding: "12px", borderRadius: 10, border: "none", background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                Add Category
+              </button>
+              {added && <div style={{ color: "#10b981", fontWeight: 700, textAlign: "center" }}>✅ Category added successfully!</div>}
+            </div>
+          </div>
+
+          <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "28px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+            <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 20 }}>Current Categories</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 300, overflowY: "auto" }}>
+              {categories.map(c => (
+                <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: darkMode ? "#0f172a" : "#f8fafc", borderRadius: 10 }}>
+                  <span style={{ color: darkMode ? "#e2e8f0" : "#374151", fontSize: 14 }}>{c.icon} {c.name}</span>
+                  <span style={{ background: "rgba(139,92,246,0.15)", color: "#8b5cf6", fontSize: 12, padding: "2px 10px", borderRadius: 20, fontWeight: 600 }}>{c.papers || 0} papers</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "mcqs" && (
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "28px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+          <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 20 }}>MCQ Management</h3>
+          <div style={{ display: "flex", gap: 16, marginBottom: 20 }}>
+            <button style={{ background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", padding: "10px 20px", borderRadius: 10, border: "none", fontWeight: 700, cursor: "pointer" }}>+ Add MCQ</button>
+            <button style={{ background: "rgba(16,185,129,0.15)", color: "#10b981", padding: "10px 20px", borderRadius: 10, border: "1px solid rgba(16,185,129,0.3)", fontWeight: 700, cursor: "pointer" }}>📤 Bulk Upload CSV</button>
+            <button style={{ background: "rgba(139,92,246,0.15)", color: "#8b5cf6", padding: "10px 20px", borderRadius: 10, border: "1px solid rgba(139,92,246,0.3)", fontWeight: 700, cursor: "pointer" }}>🤖 AI Generate</button>
+          </div>
+          {SAMPLE_MCQS.slice(0, 3).map((q, i) => (
+            <div key={i} style={{ padding: "16px", background: darkMode ? "#0f172a" : "#f8fafc", borderRadius: 12, marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <p style={{ color: darkMode ? "#e2e8f0" : "#374151", fontSize: 14, margin: 0, flex: 1 }}>{q.question}</p>
+                <div style={{ display: "flex", gap: 8, marginLeft: 16 }}>
+                  <button style={{ color: "#8b5cf6", background: "rgba(139,92,246,0.1)", border: "none", borderRadius: 8, padding: "4px 12px", cursor: "pointer", fontSize: 13 }}>Edit</button>
+                  <button style={{ color: "#ef4444", background: "rgba(239,68,68,0.1)", border: "none", borderRadius: 8, padding: "4px 12px", cursor: "pointer", fontSize: 13 }}>Del</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "users" && (
+        <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 16, padding: "28px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+          <h3 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 20 }}>User Management</h3>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+              <thead>
+                <tr style={{ background: darkMode ? "#0f172a" : "#f8fafc" }}>
+                  {["Name", "City", "Plan", "Joined", "Status"].map(h => (
+                    <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 700, color: darkMode ? "#94a3b8" : "#64748b" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {LEADERBOARD.map((u, i) => (
+                  <tr key={u.rank} style={{ borderBottom: "1px solid " + (darkMode ? "#334155" : "#f1f5f9") }}>
+                    <td style={{ padding: "12px 16px", color: darkMode ? "#f1f5f9" : "#0f172a", fontWeight: 600 }}>{u.name}</td>
+                    <td style={{ padding: "12px 16px", color: "#64748b" }}>{u.city}</td>
+                    <td style={{ padding: "12px 16px" }}><span style={{ background: i < 2 ? "rgba(139,92,246,0.15)" : "rgba(100,116,139,0.15)", color: i < 2 ? "#8b5cf6" : "#64748b", padding: "2px 12px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>{i < 2 ? "Premium" : "Free"}</span></td>
+                    <td style={{ padding: "12px 16px", color: "#64748b" }}>Jun 2025</td>
+                    <td style={{ padding: "12px 16px" }}><span style={{ color: "#10b981", fontWeight: 700 }}>● Active</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SignupPage({ darkMode, onNavigate }) {
+  const [mode, setMode] = useState("signup");
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [done, setDone] = useState(false);
+
+  if (done) return (
+    <div style={{ maxWidth: 400, margin: "80px auto", padding: "0 20px", textAlign: "center" }}>
+      <div style={{ fontSize: 64 }}>🎉</div>
+      <h2 style={{ fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a" }}>Welcome to JobPrep Pro!</h2>
+      <p style={{ color: "#64748b", marginBottom: 24 }}>Your account is ready. Start preparing for your dream job today.</p>
+      <button onClick={() => onNavigate("quiz")} style={{ background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", padding: "14px 32px", borderRadius: 12, border: "none", fontWeight: 700, cursor: "pointer", fontSize: 16 }}>Start Practicing 🚀</button>
+    </div>
+  );
+
+  return (
+    <div style={{ maxWidth: 420, margin: "60px auto", padding: "0 20px" }}>
+      <div style={{ textAlign: "center", marginBottom: 32 }}>
+        <div style={{ fontSize: 40, marginBottom: 12 }}>🇵🇰</div>
+        <h2 style={{ fontWeight: 800, fontSize: 26, color: darkMode ? "#f1f5f9" : "#0f172a" }}>
+          {mode === "signup" ? "Join JobPrep Pro" : "Welcome Back"}
+        </h2>
+        <p style={{ color: "#64748b" }}>Pakistan's smartest exam preparation</p>
+      </div>
+
+      <div style={{ background: darkMode ? "#1e293b" : "#fff", borderRadius: 20, padding: "36px", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0") }}>
+        <div style={{ display: "flex", marginBottom: 28, background: darkMode ? "#0f172a" : "#f1f5f9", borderRadius: 12, padding: 4 }}>
+          {["signup", "login"].map(m => (
+            <button key={m} onClick={() => setMode(m)} style={{ flex: 1, padding: "8px", borderRadius: 8, border: "none", background: mode === m ? darkMode ? "#1e293b" : "#fff" : "transparent", color: mode === m ? darkMode ? "#f1f5f9" : "#0f172a" : "#64748b", fontWeight: 700, cursor: "pointer" }}>
+              {m === "signup" ? "Sign Up" : "Login"}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {mode === "signup" && (
+            <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Full Name" style={{ padding: "12px 16px", borderRadius: 12, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 15 }} />
+          )}
+          <input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="Email Address" style={{ padding: "12px 16px", borderRadius: 12, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 15 }} />
+          <input type="password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="Password" style={{ padding: "12px 16px", borderRadius: 12, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: darkMode ? "#0f172a" : "#f8fafc", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 15 }} />
+          <button onClick={() => setDone(true)} style={{ padding: "14px", borderRadius: 12, border: "none", background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
+            {mode === "signup" ? "Create Account →" : "Login →"}
+          </button>
+          <div style={{ textAlign: "center", color: "#64748b", fontSize: 13 }}>or</div>
+          <button style={{ padding: "14px", borderRadius: 12, border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), background: "transparent", color: darkMode ? "#e2e8f0" : "#374151", fontSize: 15, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
+            <span style={{ fontSize: 20 }}>G</span> Continue with Google
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// MAIN APP
+// ============================================================
+export default function App() {
+  const [page, setPage] = useState("home");
+  const [pageCtx, setPageCtx] = useState({});
+  const [darkMode, setDarkMode] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navigate = (p, ctx = {}) => { setPage(p); setPageCtx(ctx); setMobileMenuOpen(false); window.scrollTo(0, 0); };
+
+  const bg = darkMode ? "#0f172a" : "#f8fafc";
+  const navBg = darkMode ? "rgba(15,23,42,0.95)" : "rgba(255,255,255,0.95)";
+  const navBorder = darkMode ? "#1e293b" : "#e2e8f0";
+
+  const navLinks = [
+    { id: "home", label: "Home" },
+    { id: "quiz", label: "Practice" },
+    { id: "jobs", label: "Jobs" },
+    { id: "ai", label: "🤖 AI Tools" },
+    { id: "leaderboard", label: "Leaderboard" },
+    { id: "admin", label: "Admin" },
+  ];
+
+  return (
+    <div style={{ minHeight: "100vh", background: bg, fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
+      <style>{`
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:.8;transform:scale(1.3)} }
+        button:hover { opacity: 0.88; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+      `}</style>
+
+      {/* Navbar */}
+      <nav style={{ position: "sticky", top: 0, zIndex: 100, background: navBg, borderBottom: "1px solid " + navBorder, backdropFilter: "blur(16px)" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 20px", display: "flex", alignItems: "center", height: 64 }}>
+          {/* Logo */}
+          <button onClick={() => navigate("home")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, marginRight: 40 }}>
+            <div style={{ width: 36, height: 36, background: "linear-gradient(135deg,#8b5cf6,#6366f1)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900, fontSize: 18 }}>J</div>
+            <div>
+              <div style={{ fontWeight: 900, fontSize: 16, color: darkMode ? "#f1f5f9" : "#0f172a", lineHeight: 1.1 }}>JobPrep Pro</div>
+              <div style={{ fontSize: 10, color: "#64748b", letterSpacing: 1 }}>PAKISTAN</div>
+            </div>
+          </button>
+
+          {/* Desktop Nav */}
+          <div style={{ display: "flex", gap: 4, flex: 1, display: window.innerWidth > 768 ? "flex" : "none" }}>
+            {navLinks.map(l => (
+              <button key={l.id} onClick={() => navigate(l.id)} style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: page === l.id ? "rgba(139,92,246,0.15)" : "transparent", color: page === l.id ? "#8b5cf6" : darkMode ? "#94a3b8" : "#64748b", fontWeight: page === l.id ? 700 : 500, fontSize: 14, cursor: "pointer" }}>{l.label}</button>
+            ))}
+          </div>
+
+          {/* Actions */}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginLeft: "auto" }}>
+            <button onClick={() => setDarkMode(d => !d)} style={{ width: 36, height: 36, borderRadius: 8, border: "1px solid " + navBorder, background: "transparent", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {darkMode ? "☀️" : "🌙"}
+            </button>
+            <button onClick={() => navigate("signup")} style={{ background: "linear-gradient(135deg,#8b5cf6,#6366f1)", color: "#fff", padding: "8px 20px", borderRadius: 10, border: "none", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>Sign Up</button>
+            <button onClick={() => setMobileMenuOpen(m => !m)} style={{ display: "none", width: 36, height: 36, borderRadius: 8, border: "1px solid " + navBorder, background: "transparent", cursor: "pointer", fontSize: 20, alignItems: "center", justifyContent: "center" }}>☰</button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div style={{ background: navBg, borderTop: "1px solid " + navBorder, padding: "12px 20px" }}>
+            {navLinks.map(l => (
+              <button key={l.id} onClick={() => navigate(l.id)} style={{ display: "block", width: "100%", textAlign: "left", padding: "12px", borderRadius: 8, border: "none", background: page === l.id ? "rgba(139,92,246,0.15)" : "transparent", color: page === l.id ? "#8b5cf6" : darkMode ? "#94a3b8" : "#64748b", fontWeight: 600, cursor: "pointer", marginBottom: 4 }}>{l.label}</button>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* Page Content */}
+      <main>
+        {page === "home" && <HomePage onNavigate={navigate} darkMode={darkMode} />}
+        {page === "quiz" && <QuizPage darkMode={darkMode} context={pageCtx} />}
+        {page === "jobs" && (
+          <div style={{ maxWidth: 1200, margin: "40px auto", padding: "0 20px" }}>
+            <h2 style={{ fontSize: 30, fontWeight: 800, color: darkMode ? "#f1f5f9" : "#0f172a", marginBottom: 8 }}>💼 Job-wise Test Preparation</h2>
+            <p style={{ color: "#64748b", marginBottom: 32 }}>Previous papers, MCQs, and AI-powered practice for every government job</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+              {JOB_CATEGORIES.map(job => (
+                <button key={job.id} onClick={() => navigate("quiz", { job: job.id })} style={{ background: darkMode ? "#1e293b" : "#fff", border: "1px solid " + (darkMode ? "#334155" : "#e2e8f0"), borderLeft: "4px solid " + job.color, borderRadius: 14, padding: "20px", textAlign: "left", cursor: "pointer" }}>
+                  <div style={{ fontSize: 28, marginBottom: 8 }}>{job.icon}</div>
+                  <div style={{ fontWeight: 700, color: darkMode ? "#f1f5f9" : "#0f172a", fontSize: 15 }}>{job.name}</div>
+                  <div style={{ color: "#64748b", fontSize: 12, marginTop: 6 }}>{job.papers} Past Papers</div>
+                  <div style={{ marginTop: 12, color: job.color, fontSize: 13, fontWeight: 600 }}>Start Practice →</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {page === "ai" && <AIPage darkMode={darkMode} />}
+        {page === "leaderboard" && <LeaderboardPage darkMode={darkMode} />}
+        {page === "admin" && <AdminPage darkMode={darkMode} />}
+        {page === "signup" && <SignupPage darkMode={darkMode} onNavigate={navigate} />}
+      </main>
+
+      {/* Footer */}
+      <footer style={{ background: darkMode ? "#0a0e1a" : "#1e293b", color: "#94a3b8", padding: "48px 20px 24px", marginTop: 80 }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 32, marginBottom: 40 }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+                <div style={{ width: 36, height: 36, background: "linear-gradient(135deg,#8b5cf6,#6366f1)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900 }}>J</div>
+                <div style={{ fontWeight: 900, color: "#fff" }}>JobPrep Pro Pakistan</div>
+              </div>
+              <p style={{ fontSize: 13, lineHeight: 1.7 }}>Pakistan's most trusted platform for competitive exam preparation. Helping students crack FPSC, PPSC, NTS, and 50+ more tests.</p>
+            </div>
+            {[
+              { title: "Quick Links", links: ["Home", "Practice Tests", "Job Tests", "AI Tools", "Leaderboard"] },
+              { title: "Subjects", links: ["English", "General Knowledge", "Pakistan Studies", "Islamiat", "Mathematics"] },
+              { title: "Popular Jobs", links: ["FPSC", "PPSC", "NTS", "FIA", "Police"] },
+            ].map(sec => (
+              <div key={sec.title}>
+                <div style={{ fontWeight: 700, color: "#fff", marginBottom: 14 }}>{sec.title}</div>
+                {sec.links.map(l => <div key={l} style={{ fontSize: 13, marginBottom: 8, cursor: "pointer" }}>{l}</div>)}
+              </div>
+            ))}
+          </div>
+          <div style={{ borderTop: "1px solid #1e293b", paddingTop: 20, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, fontSize: 13 }}>
+            <div>© 2025 JobPrep Pro Pakistan. All rights reserved.</div>
+            <div style={{ display: "flex", gap: 20 }}>
+              <span style={{ cursor: "pointer" }}>Privacy Policy</span>
+              <span style={{ cursor: "pointer" }}>Terms of Service</span>
+              <span style={{ cursor: "pointer" }}>Contact Us</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
